@@ -1,0 +1,689 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>SPK Pemilihan Penerima Bantuan Sosial — Metode SAW</title>
+<script>
+  /* Ikuti tema sistem: mode gelap bawaan Bootstrap 5.3 */
+  (function(){
+    var mq = window.matchMedia("(prefers-color-scheme: dark)");
+    function terapkan(){ document.documentElement.setAttribute("data-bs-theme", mq.matches ? "dark" : "light"); }
+    terapkan();
+    if (mq.addEventListener) mq.addEventListener("change", terapkan);
+  })();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<!-- Bootstrap 5.3.3 -->
+<link href="assets/bootstrap.min.css" rel="stylesheet">
+<style>
+  :root{
+    --bs-body-font-family:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+    --bs-font-monospace:"IBM Plex Mono",ui-monospace,SFMono-Regular,monospace;
+    --bs-success:#0b5d4e; --bs-success-rgb:11,93,78;
+    --bs-link-color:#0b5d4e; --bs-link-color-rgb:11,93,78; --bs-link-hover-color:#083f35;
+    --teal-gelap:#083f35; --emas:#e8a81c; --mint:#8fd6bf;
+  }
+  [data-bs-theme="dark"]{
+    --bs-success:#2f9e82; --bs-success-rgb:47,158,130;
+    --bs-link-color:#3ec9a7; --bs-link-color-rgb:62,201,167; --bs-link-hover-color:#8fd6bf;
+    --teal-gelap:#0a332a;
+  }
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} }
+  body{padding-bottom:max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))}
+  section{scroll-margin-top:72px}
+  .min-w-0{min-width:0}
+
+  /* hero + kartu rekomendasi: hijau tua khas halaman ini, komponennya tetap Bootstrap */
+  .hero{background:var(--teal-gelap)}
+  .hero .saw{color:var(--emas)}
+  .hero-sub{color:#c4ddd4}
+  .hero-lbl{color:var(--mint);font-size:.7rem;letter-spacing:.1em}
+  .hero-stat{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14)}
+  .hero-stat .t{color:#a9c8bc}
+  .hero-stat small{color:var(--mint);font-size:.8rem;font-weight:600}
+  .reco-card{background:var(--teal-gelap)}
+  [data-bs-theme="dark"] .reco-card{background:#0e4638}
+  .reco-rank{color:var(--mint);font-size:.72rem;letter-spacing:.12em}
+  .reco-rank.first{color:var(--emas)}
+  .reco-why{color:#b9d6ca}
+  .reco-code{color:var(--mint)}
+
+  .step-no{width:30px;height:30px;display:inline-flex;align-items:center;justify-content:center;font-size:.9rem;flex:none}
+  .rank-pos{width:30px;height:30px;display:inline-flex;align-items:center;justify-content:center;font-size:.85rem;padding:0}
+  /* label form dua baris rata bawah, supaya semua input sejajar */
+  .field-label{display:flex;align-items:flex-end;min-height:2.3em;margin-bottom:.25rem;
+    font-size:.68rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;
+    color:var(--bs-secondary-color);line-height:1.15}
+
+  /* tabel matriks: angka mono rata kanan, muat penuh di HP tanpa geser samping */
+  .spk-table{font-size:.85rem}
+  .spk-table th,.spk-table td{text-align:right;white-space:nowrap;vertical-align:middle}
+  .spk-table th:first-child,.spk-table td:first-child{text-align:left;font-weight:600}
+  .spk-table td{font-family:var(--bs-font-monospace)}
+  @media (max-width:575.98px){
+    .spk-table{font-size:.68rem}
+    .spk-table>:not(caption)>*>*{padding:.35rem .2rem}
+  }
+
+  /* rumus */
+  .eq{font-family:var(--bs-font-monospace);font-size:1.05rem;font-weight:600;display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+  .frac{display:inline-flex;flex-direction:column;text-align:center;vertical-align:middle}
+  .frac .num-r{border-bottom:1.5px solid currentColor;padding:0 .5rem .1rem}
+  .frac .den{padding:.1rem .5rem 0}
+  sub{font-size:.68em}
+
+  /* contoh perhitungan manual */
+  .manual-lines{font-family:var(--bs-font-monospace);font-size:.8rem;line-height:1.9;overflow-wrap:anywhere}
+  .manual-sum{margin-top:.75rem;padding-top:.75rem;border-top:1.5px dashed var(--bs-border-color);
+    font-family:var(--bs-font-monospace);font-size:.82rem;line-height:1.85;overflow-wrap:anywhere}
+
+  .accordion{--bs-accordion-active-bg:var(--bs-success-bg-subtle);--bs-accordion-active-color:var(--bs-success-text-emphasis);--bs-accordion-btn-focus-box-shadow:0 0 0 .25rem rgba(var(--bs-success-rgb),.25)}
+  .form-control:focus,.form-select:focus{border-color:var(--bs-success);box-shadow:0 0 0 .25rem rgba(var(--bs-success-rgb),.2)}
+  .toast-container{padding-bottom:max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))}
+  @media print{
+    nav,.btn,.toast-container{display:none!important}
+    .card{box-shadow:none!important;break-inside:avoid}
+  }
+</style>
+</head>
+<body class="bg-body-tertiary">
+
+<header class="hero text-white">
+  <div class="container py-5">
+    <p class="text-uppercase fw-bold small mb-2" style="color:var(--mint);letter-spacing:.14em">Sistem Pendukung Keputusan</p>
+    <h1 class="display-6 fw-bold lh-sm mb-3">Pemilihan Penerima Bantuan Sosial Menggunakan Metode <span class="saw">SAW</span></h1>
+    <p class="hero-sub col-lg-9 px-0 mb-4">Penerapan metode <i>Simple Additive Weighting</i> untuk menentukan prioritas calon penerima bantuan sosial secara objektif dan transparan — dari kriteria dan bobot, matriks keputusan, normalisasi, sampai ranking akhir. Semua angka bisa diubah dan hasil hitungnya berubah seketika.</p>
+    <div class="row g-3 mb-4">
+      <div class="col-6 col-md-auto me-md-4">
+        <span class="d-block text-uppercase fw-bold hero-lbl">Disusun oleh</span>
+        <strong>Dadan Hidayat</strong>
+      </div>
+      <div class="col-6 col-md-auto me-md-4">
+        <span class="d-block text-uppercase fw-bold hero-lbl">Metode</span>
+        <span>SAW (Simple Additive Weighting)</span>
+      </div>
+      <div class="col-12 col-md-auto">
+        <span class="d-block text-uppercase fw-bold hero-lbl">Program studi</span>
+        <span>S1 Teknik Informatika · STMIK Mardira Indonesia</span>
+      </div>
+    </div>
+    <div class="row g-3">
+      <div class="col-6 col-lg-3"><div class="card hero-stat text-white h-100"><div class="card-body py-3">
+        <div class="fs-4 fw-bold lh-1" id="stKriteria">6</div><div class="small t mt-1">Kriteria penilaian</div>
+      </div></div></div>
+      <div class="col-6 col-lg-3"><div class="card hero-stat text-white h-100"><div class="card-body py-3">
+        <div class="fs-4 fw-bold lh-1" id="stAlt">8</div><div class="small t mt-1">Calon penerima (alternatif)</div>
+      </div></div></div>
+      <div class="col-6 col-lg-3"><div class="card hero-stat text-white h-100"><div class="card-body py-3">
+        <div class="fs-4 fw-bold lh-1" id="stTop">—</div><div class="small t mt-1">Prioritas pertama</div>
+      </div></div></div>
+      <div class="col-6 col-lg-3"><div class="card hero-stat text-white h-100"><div class="card-body py-3">
+        <div class="fs-4 fw-bold lh-1" id="stV">—</div><div class="small t mt-1">Nilai preferensi tertinggi</div>
+      </div></div></div>
+    </div>
+  </div>
+</header>
+
+<nav class="bg-body border-bottom sticky-md-top shadow-sm" aria-label="Bagian halaman">
+  <div class="container">
+    <ul class="nav nav-pills flex-wrap gap-1 py-2 small fw-semibold">
+      <li class="nav-item"><a class="nav-link" href="#kriteria">1 · Kriteria</a></li>
+      <li class="nav-item"><a class="nav-link" href="#data">2 · Data calon</a></li>
+      <li class="nav-item"><a class="nav-link" href="#hitung">3 · Perhitungan</a></li>
+      <li class="nav-item"><a class="nav-link" href="#hasil">4 · Hasil &amp; ranking</a></li>
+      <li class="nav-item"><a class="nav-link" href="#metode">Metode SAW</a></li>
+    </ul>
+  </div>
+</nav>
+
+<main class="container pb-5">
+  <div class="alert alert-danger mt-3 d-none" id="errBox" role="alert"></div>
+
+  <!-- 1 KRITERIA -->
+  <section id="kriteria" class="pt-4">
+    <div class="d-flex align-items-center gap-2 mb-1">
+      <span class="badge rounded-circle text-bg-success step-no">1</span>
+      <h2 class="h4 fw-bold mb-0">Kriteria dan bobot</h2>
+    </div>
+    <p class="text-body-secondary col-lg-10 px-0">Enam kriteria yang lazim dipakai dalam pendataan kesejahteraan. Kriteria <b>benefit</b> berarti nilai makin besar makin diprioritaskan; kriteria <b>cost</b> berarti nilai makin kecil makin diprioritaskan. Bobot dan tipe dapat diubah untuk menguji skenario kebijakan yang berbeda — total bobot wajib 100%.</p>
+    <div class="row g-3" id="critGrid"></div>
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mt-3">
+      <span class="badge fs-6 px-3 py-2 text-bg-success" id="totalPill">Total bobot: 100%</span>
+      <button type="button" class="btn btn-outline-success" id="normBobot" style="display:none">Sesuaikan otomatis ke 100%</button>
+    </div>
+
+    <div class="accordion shadow-sm mt-3" id="panduanSkala">
+      <div class="accordion-item">
+        <h3 class="accordion-header">
+          <button class="accordion-button collapsed fw-semibold" type="button" data-bs-toggle="collapse" data-bs-target="#isiPanduan" aria-expanded="false" aria-controls="isiPanduan">Panduan skala penilaian 1–5</button>
+        </h3>
+        <div id="isiPanduan" class="accordion-collapse collapse" data-bs-parent="#panduanSkala">
+          <div class="accordion-body"><div class="row g-3" id="guideBody"></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2 DATA -->
+  <section id="data" class="pt-5">
+    <div class="d-flex align-items-center flex-wrap gap-2 mb-1">
+      <span class="badge rounded-circle text-bg-success step-no">2</span>
+      <h2 class="h4 fw-bold mb-0">Data calon penerima</h2>
+      <span class="badge text-bg-warning">Data simulasi</span>
+    </div>
+    <p class="text-body-secondary col-lg-10 px-0">Delapan alternatif contoh dengan nama samaran (Warga A–H), bukan data pribadi nyata. Setiap nilai dapat diedit langsung; calon dapat ditambah atau dihapus. Penghasilan diisi dalam rupiah per bulan, kriteria skala diisi 1–5 sesuai panduan di atas.</p>
+    <div class="row g-3" id="altGrid"></div>
+    <div class="d-flex flex-wrap gap-2 mt-3">
+      <button type="button" class="btn btn-success" id="tambahBtn">+ Tambah calon penerima</button>
+      <button type="button" class="btn btn-outline-secondary" id="resetBtn">Reset ke data contoh</button>
+    </div>
+  </section>
+
+  <!-- 3 PERHITUNGAN -->
+  <section id="hitung" class="pt-5">
+    <div class="d-flex align-items-center gap-2 mb-1">
+      <span class="badge rounded-circle text-bg-success step-no">3</span>
+      <h2 class="h4 fw-bold mb-0">Perhitungan SAW</h2>
+    </div>
+    <p class="text-body-secondary col-lg-10 px-0">Tiga matriks ditampilkan apa adanya agar setiap langkah dapat ditelusuri dan diverifikasi dengan kalkulator: matriks keputusan (X), matriks normalisasi (R), lalu matriks terbobot beserta nilai preferensi (V).</p>
+    <div class="d-flex flex-wrap gap-1 mb-3" id="legend"></div>
+    <div id="matrices"></div>
+
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h3 class="h6 fw-bold mb-1">Contoh perhitungan manual</h3>
+        <p class="small text-body-secondary">Satu alternatif dihitung langkah demi langkah dengan angka yang sedang aktif. Pilih alternatif lain untuk memeriksa baris mana pun.</p>
+        <div class="row"><div class="col-12 col-sm-6 col-lg-4">
+          <label class="form-label small fw-semibold text-body-secondary text-uppercase mb-1" for="manualSel">Alternatif yang dihitung</label>
+          <select class="form-select" id="manualSel"></select>
+        </div></div>
+        <div id="manualOut" class="mt-3"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4 HASIL -->
+  <section id="hasil" class="pt-5">
+    <div class="d-flex align-items-center gap-2 mb-1">
+      <span class="badge rounded-circle text-bg-success step-no">4</span>
+      <h2 class="h4 fw-bold mb-0">Hasil dan rekomendasi</h2>
+    </div>
+    <p class="text-body-secondary col-lg-10 px-0">Alternatif diurutkan dari nilai preferensi terbesar. Tentukan kuota bantuan yang tersedia, dan sistem menandai siapa saja yang masuk rekomendasi.</p>
+    <div class="row g-2 align-items-end mb-3">
+      <div class="col-auto">
+        <label class="form-label small fw-semibold text-body-secondary text-uppercase mb-1" for="kuota">Kuota penerima bantuan</label>
+        <input class="form-control" style="width:110px" type="number" id="kuota" min="1" step="1" value="3" inputmode="numeric">
+      </div>
+      <div class="col"><span class="small text-body-secondary" id="kuotaNote"></span></div>
+    </div>
+    <div class="row g-3 mb-3" id="reco"></div>
+    <div class="card shadow-sm" id="ranking"></div>
+    <div class="d-flex flex-wrap gap-2 mt-3">
+      <button type="button" class="btn btn-success" id="dlLaporan">Unduh laporan (siap cetak)</button>
+      <button type="button" class="btn btn-outline-success" id="dlCsv">Unduh hasil CSV</button>
+      <button type="button" class="btn btn-outline-secondary" id="salinBtn">Salin ringkasan hasil</button>
+    </div>
+    <p class="small text-body-secondary mt-2 mb-0">Laporan diunduh sebagai berkas HTML mandiri — buka di peramban lalu cetak atau simpan sebagai PDF dari sana.</p>
+  </section>
+
+  <!-- METODE -->
+  <section id="metode" class="pt-5">
+    <h2 class="h4 fw-bold mb-1">Metode SAW, ringkas</h2>
+    <p class="text-body-secondary col-lg-10 px-0">SAW (<i>Simple Additive Weighting</i>), dikenal juga sebagai metode penjumlahan terbobot, mencari penjumlahan terbobot dari rating kinerja setiap alternatif pada semua kriteria. Metode ini menuntut matriks keputusan dinormalisasi ke skala yang dapat diperbandingkan.</p>
+    <div class="row g-3">
+      <div class="col-12 col-md-4"><div class="card h-100 shadow-sm"><div class="card-body">
+        <p class="small fw-bold text-uppercase text-body-secondary mb-2">Normalisasi · benefit</p>
+        <div class="eq">r<sub>ij</sub> = <span class="frac"><span class="num-r">x<sub>ij</sub></span><span class="den">max<sub>i</sub> x<sub>ij</sub></span></span></div>
+        <p class="small text-body-secondary mt-3 mb-0">Untuk kriteria keuntungan: nilai alternatif dibagi nilai terbesar pada kolom kriteria itu. Nilai terbesar menjadi 1.</p>
+      </div></div></div>
+      <div class="col-12 col-md-4"><div class="card h-100 shadow-sm"><div class="card-body">
+        <p class="small fw-bold text-uppercase text-body-secondary mb-2">Normalisasi · cost</p>
+        <div class="eq">r<sub>ij</sub> = <span class="frac"><span class="num-r">min<sub>i</sub> x<sub>ij</sub></span><span class="den">x<sub>ij</sub></span></span></div>
+        <p class="small text-body-secondary mt-3 mb-0">Untuk kriteria biaya: nilai terkecil pada kolom dibagi nilai alternatif. Nilai terkecil menjadi 1 — di sini, penghasilan terendah dan aset paling sedikit.</p>
+      </div></div></div>
+      <div class="col-12 col-md-4"><div class="card h-100 shadow-sm"><div class="card-body">
+        <p class="small fw-bold text-uppercase text-body-secondary mb-2">Nilai preferensi</p>
+        <div class="eq">V<sub>i</sub> = Σ<sub>j</sub> w<sub>j</sub> · r<sub>ij</sub></div>
+        <p class="small text-body-secondary mt-3 mb-0">Setiap nilai normalisasi dikalikan bobot kriterianya, lalu dijumlahkan. V terbesar adalah alternatif yang paling diprioritaskan.</p>
+      </div></div></div>
+    </div>
+
+    <div class="card shadow-sm mt-3">
+      <div class="card-header bg-body fw-bold py-3">Langkah penyelesaian</div>
+      <ol class="list-group list-group-numbered list-group-flush">
+        <li class="list-group-item d-flex gap-2 py-3"><div><b class="d-block">Menentukan kriteria dan bobot</b><span class="small text-body-secondary">Enam kriteria (C1–C6) beserta tipe benefit/cost dan bobotnya, total 100%. Penghasilan diberi bobot terbesar (30%) karena indikator kemiskinan paling langsung.</span></div></li>
+        <li class="list-group-item d-flex gap-2 py-3"><div><b class="d-block">Menyusun matriks keputusan (X)</b><span class="small text-body-secondary">Setiap calon penerima dinilai pada semua kriteria; kriteria kualitatif dikonversi ke skala 1–5 agar dapat dihitung.</span></div></li>
+        <li class="list-group-item d-flex gap-2 py-3"><div><b class="d-block">Menormalisasi matriks (R)</b><span class="small text-body-secondary">Benefit dibagi nilai maksimum kolom, cost membagi nilai minimum kolom. Hasilnya semua nilai berada pada rentang 0–1 sehingga rupiah, jumlah orang, dan skala dapat diperbandingkan.</span></div></li>
+        <li class="list-group-item d-flex gap-2 py-3"><div><b class="d-block">Menghitung nilai preferensi (V)</b><span class="small text-body-secondary">V<sub>i</sub> = Σ w<sub>j</sub>·r<sub>ij</sub> untuk setiap alternatif.</span></div></li>
+        <li class="list-group-item d-flex gap-2 py-3"><div><b class="d-block">Memeringkat dan merekomendasikan</b><span class="small text-body-secondary">Alternatif diurutkan dari V terbesar; sebanyak kuota teratas direkomendasikan sebagai penerima bantuan.</span></div></li>
+      </ol>
+    </div>
+
+    <div class="alert alert-success mt-3 mb-0" role="note">
+      <h3 class="h6 fw-bold">Catatan penggunaan</h3>
+      <p class="small mb-0">Hasil SAW adalah <b>pendukung</b> keputusan, bukan pengganti verifikasi lapangan. Kualitas ranking bergantung pada ketepatan bobot dan kejujuran data pendataan, sehingga bobot sebaiknya disepakati bersama perangkat desa/kelurahan dan data calon diverifikasi sebelum bantuan disalurkan. Seluruh data pada halaman ini adalah simulasi dengan nama samaran.</p>
+    </div>
+  </section>
+
+  <footer class="border-top mt-5 pt-3 small text-body-secondary">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+      <span>Tugas Sistem Pendukung Keputusan — Dadan Hidayat, S1 Teknik Informatika, STMIK Mardira Indonesia. Metode SAW (Simple Additive Weighting). Data calon penerima bersifat simulasi.</span>
+      <span class="badge text-bg-secondary flex-shrink-0">Bootstrap 5.3</span>
+    </div>
+    <p class="mt-2 mb-0">Teknologi: HTML5, <b>Bootstrap 5</b> (grid, card, table, form, accordion, progress, badge, alert, toast), dan JavaScript murni untuk perhitungan SAW — tanpa server, semua hitungan berjalan di peramban.</p>
+  </footer>
+</main>
+
+<div class="toast-container position-fixed bottom-0 start-50 translate-middle-x p-3">
+  <div class="toast align-items-center text-bg-dark border-0" id="toast" role="status" aria-live="polite" aria-atomic="true">
+    <div class="d-flex">
+      <div class="toast-body" id="toastBody"></div>
+      <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Tutup"></button>
+    </div>
+  </div>
+</div>
+
+<script src="assets/bootstrap.bundle.min.js"></script>
+<script>
+"use strict";
+/* ================= data ================= */
+var CRITERIA_DEF = [
+  {code:"C1", name:"Penghasilan per bulan", type:"cost", weight:30, kind:"rp",
+   desc:"Pendapatan rumah tangga per bulan (Rp). Makin kecil, makin diprioritaskan."},
+  {code:"C2", name:"Jumlah tanggungan", type:"benefit", weight:20, kind:"orang",
+   desc:"Anggota keluarga yang ditanggung (orang). Makin banyak, makin diprioritaskan."},
+  {code:"C3", name:"Kondisi rumah", type:"benefit", weight:15, kind:"skala",
+   desc:"Skala 1–5: makin tidak layak huni, makin tinggi nilainya.",
+   scale:["Layak, permanen, fasilitas lengkap","Layak, permanen sederhana","Semi permanen, sebagian rusak","Tidak layak, dinding/atap rapuh","Sangat tidak layak, membahayakan penghuni"]},
+  {code:"C4", name:"Status pekerjaan", type:"benefit", weight:15, kind:"skala",
+   desc:"Skala 1–5: makin tidak menentu penghasilannya, makin tinggi nilainya.",
+   scale:["Pegawai tetap","Karyawan kontrak / usaha tetap","Petani / pedagang kecil","Buruh harian lepas","Tidak bekerja"]},
+  {code:"C5", name:"Usia & kondisi kesehatan", type:"benefit", weight:10, kind:"skala",
+   desc:"Skala 1–5: makin rentan (lansia, sakit, disabilitas), makin tinggi nilainya.",
+   scale:["Usia produktif, sehat","Usia produktif, keluhan ringan","Mendekati lansia / sakit berkala","Lansia atau sakit kronis","Lansia dengan sakit kronis / disabilitas"]},
+  {code:"C6", name:"Kepemilikan aset", type:"cost", weight:10, kind:"skala",
+   desc:"Skala 1–5: makin banyak aset, makin tinggi nilainya — dan makin kecil prioritasnya.",
+   scale:["Tidak memiliki aset berarti","Peralatan rumah tangga dasar","Sepeda / gawai, tanpa kendaraan bermotor","Sepeda motor","Kendaraan dan tabungan / aset lain"]}
+];
+var ALTS_DEF = [
+  {name:"Warga A", vals:[800000,5,5,4,4,1]},
+  {name:"Warga B", vals:[1200000,4,4,4,3,2]},
+  {name:"Warga C", vals:[600000,3,5,5,5,1]},
+  {name:"Warga D", vals:[2000000,2,2,3,2,3]},
+  {name:"Warga E", vals:[1000000,6,4,4,3,2]},
+  {name:"Warga F", vals:[2500000,1,1,2,1,4]},
+  {name:"Warga G", vals:[750000,4,4,5,4,1]},
+  {name:"Warga H", vals:[1500000,3,3,3,5,2]}
+];
+var criteria, alts, manualIdx = 0, last = null;
+
+function clone(o){ return JSON.parse(JSON.stringify(o)); }
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
+/* angka gaya Indonesia: koma desimal */
+function dec(n,d){ return n.toFixed(d==null?4:d).replace(".",","); }
+function ribuan(n){ return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g,"."); }
+function rp(n){ return "Rp" + ribuan(n); }
+function rpShort(n){
+  if (n >= 1000000){ var v=n/1000000; return (Math.round(v*100)/100).toString().replace(".",",") + " jt"; }
+  if (n >= 1000) return ribuan(n/1000) + " rb";
+  return ribuan(n);
+}
+function valFmt(c,v){ return c.kind==="rp" ? rpShort(v) : (Number.isInteger(v)? String(v) : dec(v,2)); }
+function valFull(c,v){ return c.kind==="rp" ? rp(v) : (Number.isInteger(v)? String(v) : dec(v,2)); }
+function code(i){ return "A" + (i+1); }
+
+/* ================= validasi + SAW ================= */
+function validate(){
+  var errs = [];
+  var total = criteria.reduce(function(s,c){ return s + (isFinite(c.weight)?c.weight:0); },0);
+  criteria.forEach(function(c){
+    if (!isFinite(c.weight) || c.weight < 0) errs.push("Bobot " + c.code + " (" + c.name + ") tidak boleh negatif atau kosong.");
+  });
+  if (Math.abs(total-100) > 0.001) errs.push("Total bobot saat ini " + dec(total, total%1?1:0) + "% — harus tepat 100% agar perhitungan SAW sah.");
+  if (!alts.length) errs.push("Belum ada calon penerima. Tambahkan minimal satu alternatif.");
+  alts.forEach(function(a,i){
+    if (!String(a.name).trim()) errs.push("Nama alternatif " + code(i) + " masih kosong.");
+    criteria.forEach(function(c,j){
+      var v = a.vals[j];
+      if (!isFinite(v)){ errs.push(a.name + " · " + c.code + " " + c.name + ": nilai belum diisi."); return; }
+      if (v < 0) errs.push(a.name + " · " + c.code + " " + c.name + ": nilai tidak boleh negatif.");
+      else if (c.type==="cost" && v === 0) errs.push(a.name + " · " + c.code + " " + c.name + ": kriteria cost tidak boleh 0 karena menjadi pembagi saat normalisasi.");
+      else if (c.kind==="skala" && (v < 1 || v > 5)) errs.push(a.name + " · " + c.code + " " + c.name + ": skala harus antara 1 dan 5.");
+    });
+  });
+  return {errs:errs, total:total};
+}
+
+function compute(){
+  var maxs = [], mins = [];
+  criteria.forEach(function(c,j){
+    var col = alts.map(function(a){ return a.vals[j]; });
+    maxs[j] = Math.max.apply(null,col); mins[j] = Math.min.apply(null,col);
+  });
+  var R = alts.map(function(a){
+    return criteria.map(function(c,j){
+      var x = a.vals[j];
+      if (c.type === "benefit") return maxs[j] === 0 ? 0 : x / maxs[j];
+      return mins[j] / x;
+    });
+  });
+  var W = R.map(function(r){ return r.map(function(v,j){ return criteria[j].weight/100 * v; }); });
+  var V = W.map(function(row){ return row.reduce(function(s,v){ return s+v; },0); });
+  var order = alts.map(function(_,i){ return i; }).sort(function(a,b){ return V[b]-V[a] || a-b; });
+  return {maxs:maxs, mins:mins, R:R, W:W, V:V, order:order};
+}
+
+/* ================= render: kriteria ================= */
+function renderCriteria(){
+  $("critGrid").innerHTML = criteria.map(function(c,j){
+    return '<div class="col-12 col-md-6"><div class="card h-100 shadow-sm"><div class="card-body d-flex flex-column">' +
+      '<div class="d-flex gap-2 align-items-start"><span class="badge text-bg-success font-monospace flex-shrink-0 mt-1">' + c.code + '</span><div>' +
+      '<h3 class="h6 fw-bold mb-1">' + esc(c.name) + '</h3><p class="small text-body-secondary mb-0">' + esc(c.desc) + '</p></div></div>' +
+      '<div class="row g-2 mt-auto pt-3">' +
+        '<div class="col-6"><label class="form-label small fw-semibold text-body-secondary text-uppercase mb-1">Bobot (%)</label><input class="form-control" type="number" min="0" max="100" step="1" inputmode="decimal" data-w="' + j + '" value="' + c.weight + '" aria-label="Bobot ' + esc(c.name) + '"></div>' +
+        '<div class="col-6"><label class="form-label small fw-semibold text-body-secondary text-uppercase mb-1">Tipe</label><select class="form-select" data-t="' + j + '" aria-label="Tipe ' + esc(c.name) + '">' +
+          '<option value="benefit"' + (c.type==="benefit"?" selected":"") + '>Benefit</option>' +
+          '<option value="cost"' + (c.type==="cost"?" selected":"") + '>Cost</option></select></div>' +
+      '</div>' +
+      '<div class="progress mt-3" role="progressbar" aria-label="Bobot ' + esc(c.name) + '" style="height:6px"><div class="progress-bar bg-success" data-bar="' + j + '" style="width:' + Math.min(100,Math.max(0,c.weight)) + '%"></div></div>' +
+    '</div></div></div>';
+  }).join("");
+  $("critGrid").querySelectorAll("[data-w]").forEach(function(inp){
+    inp.addEventListener("input", function(){
+      var j = +inp.dataset.w;
+      criteria[j].weight = inp.value === "" ? NaN : parseFloat(inp.value);
+      var bar = document.querySelector('[data-bar="'+j+'"]');
+      if (bar) bar.style.width = Math.min(100, Math.max(0, criteria[j].weight||0)) + "%";
+      update();
+    });
+  });
+  $("critGrid").querySelectorAll("[data-t]").forEach(function(sel){
+    sel.addEventListener("change", function(){ criteria[+sel.dataset.t].type = sel.value; update(); });
+  });
+  $("guideBody").innerHTML = criteria.filter(function(c){ return c.scale; }).map(function(c){
+    return '<div class="col-12 col-md-6"><h4 class="h6 fw-bold">' + c.code + ' · ' + esc(c.name) + ' <span class="badge ' + (c.type==="benefit"?"text-bg-success":"text-bg-warning") + '">' + c.type + '</span></h4><ol class="list-unstyled small text-body-secondary mb-0">' +
+      c.scale.map(function(s,i){ return '<li class="d-flex gap-2 py-1"><b class="font-monospace text-success flex-shrink-0">' + (i+1) + '</b><span>' + esc(s) + '</span></li>'; }).join("") + '</ol></div>';
+  }).join("") +
+  '<div class="col-12 col-md-6"><h4 class="h6 fw-bold">C1 · Penghasilan dan C2 · Tanggungan</h4><p class="small text-body-secondary mb-0">Diisi dengan angka sebenarnya — rupiah per bulan dan jumlah orang — bukan skala. Normalisasi SAW yang menyetarakan satuannya.</p></div>';
+}
+
+/* ================= render: alternatif ================= */
+function renderAlts(){
+  $("altGrid").innerHTML = alts.map(function(a,i){
+    return '<div class="col-12 col-md-6"><div class="card h-100 shadow-sm">' +
+      '<div class="card-header bg-body d-flex align-items-center gap-2 py-2"><span class="badge text-bg-success font-monospace flex-shrink-0">' + code(i) + '</span>' +
+      '<input class="form-control fw-bold border-0 px-1" data-name="' + i + '" value="' + esc(a.name) + '" aria-label="Nama alternatif ' + code(i) + '">' +
+      '<button type="button" class="btn btn-outline-danger btn-sm flex-shrink-0" data-del="' + i + '" aria-label="Hapus ' + esc(a.name) + '">Hapus</button></div>' +
+      '<div class="card-body"><div class="row g-2">' + criteria.map(function(c,j){
+        var lbl = c.code + " " + c.name + (c.kind==="rp" ? " (Rp)" : c.kind==="skala" ? " (1–5)" : " (orang)");
+        return '<div class="col-6"><label class="form-label field-label">' + esc(lbl) + '</label>' +
+          '<input class="form-control font-monospace" type="number" inputmode="decimal" data-v="' + i + ':' + j + '" value="' + (isFinite(a.vals[j])?a.vals[j]:"") + '"' +
+          (c.kind==="rp" ? ' step="50000" min="0"' : c.kind==="skala" ? ' step="1" min="1" max="5"' : ' step="1" min="0"') +
+          ' aria-label="' + esc(a.name + ", " + c.name) + '"></div>';
+      }).join("") + '</div></div></div></div>';
+  }).join("");
+  $("altGrid").querySelectorAll("[data-v]").forEach(function(inp){
+    inp.addEventListener("input", function(){
+      var p = inp.dataset.v.split(":");
+      alts[+p[0]].vals[+p[1]] = inp.value === "" ? NaN : parseFloat(inp.value);
+      update();
+    });
+  });
+  $("altGrid").querySelectorAll("[data-name]").forEach(function(inp){
+    inp.addEventListener("input", function(){ alts[+inp.dataset.name].name = inp.value; update(); });
+  });
+  $("altGrid").querySelectorAll("[data-del]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var i = +btn.dataset.del, nm = alts[i].name;
+      alts.splice(i,1);
+      if (manualIdx >= alts.length) manualIdx = Math.max(0, alts.length-1);
+      renderAlts(); update(); toast(nm + " dihapus dari daftar calon.");
+    });
+  });
+}
+
+/* ================= render: hasil ================= */
+function tableHTML(title, cap, headExtra, rows, foot){
+  return '<div class="card shadow-sm mb-3"><div class="card-body px-2 px-sm-3"><h3 class="h6 fw-bold mb-1">' + title + '</h3><p class="small text-body-secondary mb-3">' + cap + '</p>' +
+    '<div class="table-responsive"><table class="table table-striped table-hover table-sm align-middle mb-0 spk-table"><thead class="table-success"><tr><th scope="col">Alt.</th>' +
+    criteria.map(function(c){ return '<th scope="col" title="' + esc(c.name) + '">' + c.code + '</th>'; }).join("") +
+    (headExtra || "") + '</tr></thead><tbody>' + rows + '</tbody>' + (foot||"") + '</table></div></div></div>';
+}
+
+function whyText(i, r){
+  /* dua kriteria dengan kontribusi terbesar */
+  var idx = criteria.map(function(_,j){ return j; }).sort(function(a,b){ return r.W[i][b]-r.W[i][a]; }).slice(0,2);
+  var parts = idx.map(function(j){
+    var c = criteria[j];
+    if (c.kind === "rp") return "penghasilan " + rp(alts[i].vals[j]) + "/bulan";
+    if (c.kind === "orang") return alts[i].vals[j] + " tanggungan";
+    return c.name.toLowerCase() + " skala " + alts[i].vals[j] + " (" + (c.scale ? c.scale[Math.min(5,Math.max(1,Math.round(alts[i].vals[j])))-1].toLowerCase() : "") + ")";
+  });
+  return "Pendorong utama: " + parts.join(" dan ") + ".";
+}
+
+function update(){
+  var v = validate();
+  var pill = $("totalPill");
+  pill.textContent = "Total bobot: " + dec(v.total, v.total%1?1:0) + "%" + (Math.abs(v.total-100)<=0.001 ? " ✓" : " — harus 100%");
+  pill.className = "badge fs-6 px-3 py-2 " + (Math.abs(v.total-100) > 0.001 ? "text-bg-danger" : "text-bg-success");
+  $("normBobot").style.display = (Math.abs(v.total-100) > 0.001 && v.total > 0) ? "" : "none";
+  $("stAlt").textContent = alts.length;
+  $("stKriteria").textContent = criteria.length;
+
+  var box = $("errBox");
+  if (v.errs.length){
+    last = null;
+    box.className = "alert alert-danger mt-3";
+    box.innerHTML = "<b>Perhitungan ditahan — perbaiki dulu:</b><ul class=\"mb-0 mt-1\">" + v.errs.slice(0,8).map(function(e){ return "<li>"+esc(e)+"</li>"; }).join("") +
+      (v.errs.length>8 ? "<li>…dan " + (v.errs.length-8) + " masalah lain.</li>" : "") + "</ul>";
+    $("matrices").innerHTML = '<div class="alert alert-warning mb-0">Matriks akan muncul lagi setelah data dan bobot valid.</div>';
+    $("reco").innerHTML = ""; $("ranking").innerHTML = '<div class="card-body text-body-secondary small">Belum ada ranking — data belum valid.</div>';
+    $("manualOut").innerHTML = '<p class="text-body-secondary small mb-0">—</p>';
+    $("stTop").textContent = "—"; $("stV").textContent = "—";
+    $("legend").innerHTML = "";
+    return;
+  }
+  box.className = "alert alert-danger mt-3 d-none"; box.innerHTML = "";
+
+  var r = compute(); last = r;
+  var kuota = Math.min(alts.length, Math.max(1, parseInt($("kuota").value,10) || 1));
+  $("kuotaNote").textContent = "dari " + alts.length + " calon — " + kuota + " teratas direkomendasikan.";
+  var inSet = {}; r.order.slice(0,kuota).forEach(function(i){ inSet[i]=true; });
+
+  $("stTop").innerHTML = esc(alts[r.order[0]].name);
+  $("stV").innerHTML = dec(r.V[r.order[0]]) + ' <small>/ 1,0000</small>';
+  $("legend").innerHTML = alts.map(function(a,i){ return '<span class="badge rounded-pill text-bg-light border fw-normal text-body"><b class="font-monospace text-success">' + code(i) + '</b> ' + esc(a.name) + '</span>'; }).join("") +
+    criteria.map(function(c){ return '<span class="badge rounded-pill text-bg-light border fw-normal text-body"><b class="font-monospace text-success">' + c.code + '</b> ' + esc(c.name) + ' · ' + c.weight + '% ' + c.type + '</span>'; }).join("");
+
+  /* matriks X */
+  var rowsX = alts.map(function(a,i){
+    return '<tr' + (inSet[i]?' class="table-success"':'') + '><td>' + code(i) + '</td>' +
+      criteria.map(function(c,j){ return '<td title="' + esc(valFull(c,a.vals[j])) + '">' + valFmt(c,a.vals[j]) + '</td>'; }).join("") + '</tr>';
+  }).join("");
+  var footX = '<tfoot><tr><td class="text-body-secondary">max</td>' + criteria.map(function(c,j){ return '<td class="text-body-secondary">' + valFmt(c,r.maxs[j]) + '</td>'; }).join("") + '</tr>' +
+              '<tr><td class="text-body-secondary">min</td>' + criteria.map(function(c,j){ return '<td class="text-body-secondary">' + valFmt(c,r.mins[j]) + '</td>'; }).join("") + '</tr></tfoot>';
+
+  var rowsR = alts.map(function(a,i){
+    return '<tr' + (inSet[i]?' class="table-success"':'') + '><td>' + code(i) + '</td>' +
+      r.R[i].map(function(x){ return '<td>' + dec(x) + '</td>'; }).join("") + '</tr>';
+  }).join("");
+
+  var rowsW = alts.map(function(a,i){
+    return '<tr' + (inSet[i]?' class="table-success"':'') + '><td>' + code(i) + '</td>' +
+      r.W[i].map(function(x){ return '<td>' + dec(x) + '</td>'; }).join("") +
+      '<td class="fw-bold text-success">' + dec(r.V[i]) + '</td></tr>';
+  }).join("");
+
+  $("matrices").innerHTML =
+    tableHTML("Matriks keputusan (X)", "Nilai asli setiap calon. C1 dalam rupiah per bulan (disingkat), baris max/min menjadi acuan normalisasi. Baris hijau = masuk rekomendasi.", "", rowsX, footX) +
+    tableHTML("Matriks normalisasi (R)", "Benefit: r = x / max kolom. Cost: r = min kolom / x. Semua nilai kini 0–1.", "", rowsR) +
+    tableHTML("Matriks terbobot dan nilai preferensi (V)", "Setiap sel = bobot × nilai normalisasi (" + criteria.map(function(c){ return c.code+" "+dec(c.weight/100,2); }).join(", ") + "). V adalah jumlah sebaris.", "<th scope=\"col\">V</th>", rowsW);
+
+  /* contoh manual */
+  var sel = $("manualSel");
+  var cur = Math.min(manualIdx, alts.length-1);
+  sel.innerHTML = alts.map(function(a,i){ return '<option value="' + i + '"' + (i===cur?" selected":"") + '>' + code(i) + " — " + esc(a.name) + '</option>'; }).join("");
+  manualIdx = cur;
+  renderManual(r, cur);
+
+  /* rekomendasi */
+  $("reco").innerHTML = r.order.slice(0,kuota).map(function(i,pos){
+    return '<div class="col-12 col-md-6 col-lg-4"><div class="card h-100 border-0 shadow-sm reco-card text-white"><div class="card-body d-flex flex-column">' +
+      '<div class="small fw-bold text-uppercase reco-rank' + (pos===0?" first":"") + '">Peringkat ' + (pos+1) + (pos===0?" · prioritas utama":"") + '</div>' +
+      '<div class="h5 fw-bold mt-1 mb-1">' + esc(alts[i].name) + ' <span class="small font-monospace reco-code">' + code(i) + '</span></div>' +
+      '<p class="small reco-why mb-3">' + esc(whyText(i,r)) + '</p>' +
+      '<div class="mt-auto font-monospace fs-4">' + dec(r.V[i]) + ' <small class="reco-code fs-6">nilai preferensi</small></div></div></div></div>';
+  }).join("");
+
+  /* ranking */
+  var maxV = r.V[r.order[0]] || 1;
+  $("ranking").innerHTML = '<div class="card-header bg-body fw-bold py-3">Ranking lengkap</div><div class="list-group list-group-flush">' +
+    r.order.map(function(i,pos){
+      var masuk = pos < kuota;
+      return '<div class="list-group-item d-flex align-items-center gap-3 py-3">' +
+        '<span class="badge rounded-circle rank-pos flex-shrink-0 ' + (masuk ? "text-bg-success" : "text-bg-secondary") + '">' + (pos+1) + '</span>' +
+        '<div class="flex-grow-1 min-w-0"><div class="d-flex flex-wrap align-items-center gap-2"><span class="fw-bold">' + esc(alts[i].name) + '</span><span class="font-monospace small text-body-secondary">' + code(i) + '</span>' +
+        (masuk ? '<span class="badge text-bg-success">Direkomendasikan</span>' : '<span class="badge text-bg-light border text-body-secondary">Cadangan</span>') + '</div>' +
+        '<div class="progress mt-2" role="progressbar" aria-label="Nilai preferensi ' + esc(alts[i].name) + '" style="height:8px"><div class="progress-bar ' + (masuk ? "bg-success" : "bg-secondary") + '" style="width:' + (r.V[i]/maxV*100).toFixed(1) + '%"></div></div></div>' +
+        '<div class="text-end flex-shrink-0"><div class="font-monospace fw-semibold">' + dec(r.V[i]) + '</div><small class="text-body-secondary">V' + (i+1) + '</small></div></div>';
+    }).join("") + '</div>';
+}
+
+function renderManual(r, i){
+  var a = alts[i];
+  var lines = criteria.map(function(c,j){
+    var x = a.vals[j];
+    var expr = c.type === "benefit"
+      ? valFull(c,x) + " / " + valFull(c,r.maxs[j]) + "  (benefit: x/max)"
+      : valFull(c,r.mins[j]) + " / " + valFull(c,x) + "  (cost: min/x)";
+    return '<div><span class="k">r' + (i+1) + (j+1) + '</span> [' + c.code + ' ' + esc(c.name) + '] = ' + esc(expr) + ' = <span class="res">' + dec(r.R[i][j]) + '</span></div>';
+  }).join("");
+  var terms = criteria.map(function(c,j){ return "(" + dec(c.weight/100,2) + " × " + dec(r.R[i][j]) + ")"; }).join(" + ");
+  var parts = r.W[i].map(function(x){ return dec(x); }).join(" + ");
+  var pos = r.order.indexOf(i) + 1;
+  $("manualOut").innerHTML =
+    '<p class="small text-body-secondary mb-2"><b class="text-body">' + code(i) + " — " + esc(a.name) + '</b> · normalisasi tiap kriteria:</p>' +
+    '<div class="bg-body-tertiary rounded-3 p-3"><div class="manual-lines">' + lines + '</div>' +
+    '<div class="manual-sum">V' + (i+1) + ' = ' + terms + '<br>= ' + parts +
+    '<br><span class="fs-5 fw-semibold text-success">V' + (i+1) + ' = ' + dec(r.V[i]) + '</span>' +
+    ' <span class="small text-body-secondary" style="font-family:var(--bs-body-font-family)">→ peringkat ' + pos + ' dari ' + alts.length + ' calon. Angka ini sama persis dengan baris ' + code(i) + ' pada matriks terbobot di atas.</span></div></div>';
+}
+
+/* ================= ekspor ================= */
+function toast(msg){
+  $("toastBody").textContent = msg;
+  if (window.bootstrap && bootstrap.Toast) bootstrap.Toast.getOrCreateInstance($("toast"), {delay:2600}).show();
+}
+function download(name, content, type){
+  var b = new Blob([content], {type:type});
+  var u = URL.createObjectURL(b);
+  var a = document.createElement("a"); a.href = u; a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(u); }, 1500);
+}
+function kuotaNow(){ return Math.min(alts.length, Math.max(1, parseInt($("kuota").value,10) || 1)); }
+
+function exportCSV(){
+  if (!last){ toast("Data belum valid — perbaiki dulu sebelum mengekspor."); return; }
+  var r = last, k = kuotaNow();
+  var head = ["Peringkat","Kode","Nama"].concat(criteria.map(function(c){ return c.code+" "+c.name; }))
+    .concat(criteria.map(function(c){ return "r "+c.code; })).concat(["Nilai preferensi V","Status"]);
+  var lines = [head.join(";")];
+  r.order.forEach(function(i,pos){
+    lines.push([pos+1, code(i), '"' + String(alts[i].name).replace(/"/g,'""') + '"']
+      .concat(alts[i].vals)
+      .concat(r.R[i].map(function(x){ return dec(x); }))
+      .concat([dec(r.V[i]), pos<k ? "Direkomendasikan" : "Cadangan"]).join(";"));
+  });
+  lines.push(""); lines.push("Kriteria;Tipe;Bobot (%)");
+  criteria.forEach(function(c){ lines.push([c.code+" "+c.name, c.type, c.weight].join(";")); });
+  download("hasil-spk-bantuan-sosial-saw.csv", "﻿" + lines.join("\r\n"), "text/csv;charset=utf-8");
+  toast("CSV hasil diunduh.");
+}
+
+function exportLaporan(){
+  if (!last){ toast("Data belum valid — perbaiki dulu sebelum mengekspor."); return; }
+  var r = last, k = kuotaNow();
+  var tgl = new Date().toLocaleDateString("id-ID",{day:"numeric",month:"long",year:"numeric"});
+  function tbl(head, rows){
+    return "<table><thead><tr>" + head.map(function(h){ return "<th>"+h+"</th>"; }).join("") + "</tr></thead><tbody>" +
+      rows.map(function(row){ return "<tr>" + row.map(function(c){ return "<td>"+c+"</td>"; }).join("") + "</tr>"; }).join("") + "</tbody></table>";
+  }
+  var codes = criteria.map(function(c){ return c.code; });
+  var html = '<!doctype html><html lang="id"><head><meta charset="utf-8"><title>Laporan SPK Bantuan Sosial — SAW</title>' +
+  '<style>body{font-family:Georgia,serif;max-width:820px;margin:40px auto;padding:0 24px;color:#14231f;line-height:1.6}' +
+  'h1{font-size:23px;line-height:1.3;margin-bottom:4px}h2{font-size:17px;margin-top:30px;border-bottom:2px solid #0b5d4e;padding-bottom:5px}' +
+  'table{border-collapse:collapse;width:100%;font-size:13px;font-family:ui-monospace,monospace;margin:10px 0}' +
+  'th,td{border:1px solid #c9d6cf;padding:6px 9px;text-align:right}th{background:#e0efe9}td:first-child,th:first-child{text-align:left}' +
+  '.meta{color:#5b6b66;font-size:14px}.note{font-size:13px;color:#5b6b66}@media print{body{margin:0}}</style></head><body>' +
+  '<h1>Sistem Pendukung Keputusan Pemilihan Penerima Bantuan Sosial Menggunakan Metode SAW</h1>' +
+  '<p class="meta">Dadan Hidayat · S1 Teknik Informatika, STMIK Mardira Indonesia · ' + tgl + '<br>Data calon penerima bersifat simulasi dengan nama samaran.</p>' +
+  '<h2>1. Kriteria dan bobot</h2>' +
+  tbl(["Kode","Kriteria","Tipe","Bobot"], criteria.map(function(c){ return [c.code, esc(c.name), c.type, c.weight+"% ("+dec(c.weight/100,2)+")"]; })) +
+  '<h2>2. Matriks keputusan (X)</h2>' +
+  tbl(["Alternatif"].concat(codes), alts.map(function(a,i){ return [code(i)+" "+esc(a.name)].concat(criteria.map(function(c,j){ return valFull(c,a.vals[j]); })); })) +
+  '<p class="note">max: ' + criteria.map(function(c,j){ return c.code+"="+valFull(c,r.maxs[j]); }).join(", ") + ' · min: ' + criteria.map(function(c,j){ return c.code+"="+valFull(c,r.mins[j]); }).join(", ") + '</p>' +
+  '<h2>3. Matriks normalisasi (R)</h2><p class="note">Benefit: r = x/max kolom. Cost: r = min kolom/x.</p>' +
+  tbl(["Alternatif"].concat(codes), alts.map(function(a,i){ return [code(i)+" "+esc(a.name)].concat(r.R[i].map(function(x){ return dec(x); })); })) +
+  '<h2>4. Matriks terbobot dan nilai preferensi (V = Σ w·r)</h2>' +
+  tbl(["Alternatif"].concat(codes).concat(["V"]), alts.map(function(a,i){ return [code(i)+" "+esc(a.name)].concat(r.W[i].map(function(x){ return dec(x); })).concat(["<b>"+dec(r.V[i])+"</b>"]); })) +
+  '<h2>5. Ranking dan rekomendasi (kuota ' + k + ')</h2>' +
+  tbl(["Peringkat","Alternatif","V","Status"], r.order.map(function(i,pos){ return [pos+1, code(i)+" "+esc(alts[i].name), dec(r.V[i]), pos<k?"Direkomendasikan":"Cadangan"]; })) +
+  '<p>Berdasarkan perhitungan SAW, prioritas utama penerima bantuan adalah <b>' + esc(alts[r.order[0]].name) + '</b> dengan nilai preferensi ' + dec(r.V[r.order[0]]) + '. Sebanyak ' + k + ' calon teratas direkomendasikan sesuai kuota; hasil ini tetap perlu diverifikasi di lapangan sebelum penyaluran.</p>' +
+  '</body></html>';
+  download("laporan-spk-bantuan-sosial-saw.html", html, "text/html;charset=utf-8");
+  toast("Laporan diunduh — buka lalu cetak atau simpan PDF.");
+}
+
+function salinRingkasan(){
+  if (!last){ toast("Data belum valid — perbaiki dulu."); return; }
+  var r = last, k = kuotaNow();
+  var txt = "SPK Pemilihan Penerima Bantuan Sosial — Metode SAW\nDadan Hidayat\n\n" +
+    "Kriteria: " + criteria.map(function(c){ return c.code+" "+c.name+" "+c.weight+"% ("+c.type+")"; }).join(", ") + "\n\nRanking:\n" +
+    r.order.map(function(i,pos){ return (pos+1)+". "+alts[i].name+" ("+code(i)+") — V = "+dec(r.V[i])+(pos<k?" ✓ direkomendasikan":""); }).join("\n") +
+    "\n\nRekomendasi " + k + " penerima: " + r.order.slice(0,k).map(function(i){ return alts[i].name; }).join(", ") + ".\n(Data simulasi)";
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(function(){ toast("Ringkasan hasil tersalin."); },
+      function(){ download("ringkasan-spk-saw.txt", txt, "text/plain;charset=utf-8"); });
+  } else download("ringkasan-spk-saw.txt", txt, "text/plain;charset=utf-8");
+}
+
+/* ================= init ================= */
+function reset(){
+  criteria = clone(CRITERIA_DEF); alts = clone(ALTS_DEF); manualIdx = 0;
+  $("kuota").value = 3;
+  renderCriteria(); renderAlts(); update();
+}
+$("tambahBtn").addEventListener("click", function(){
+  var huruf = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+  alts.push({name:"Warga " + (huruf[alts.length] || (alts.length+1)), vals:[1000000,3,3,3,3,2]});
+  renderAlts(); update(); toast("Calon baru ditambahkan di urutan terakhir — silakan edit nilainya.");
+});
+$("resetBtn").addEventListener("click", function(){ reset(); toast("Kembali ke data contoh awal."); });
+$("kuota").addEventListener("input", update);
+$("manualSel").addEventListener("change", function(){ manualIdx = +this.value; if (last) renderManual(last, manualIdx); });
+$("normBobot").addEventListener("click", function(){
+  var total = criteria.reduce(function(s,c){ return s+(c.weight||0); },0);
+  if (total <= 0) return;
+  var acc = 0;
+  criteria.forEach(function(c,j){
+    if (j === criteria.length-1) c.weight = Math.round((100-acc)*10)/10;
+    else { c.weight = Math.round(c.weight/total*1000)/10; acc += c.weight; }
+  });
+  renderCriteria(); update(); toast("Bobot disesuaikan proporsional menjadi total 100%.");
+});
+$("dlCsv").addEventListener("click", exportCSV);
+$("dlLaporan").addEventListener("click", exportLaporan);
+$("salinBtn").addEventListener("click", salinRingkasan);
+reset();
+</script>
+</body>
+</html>
